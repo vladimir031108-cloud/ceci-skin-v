@@ -54,7 +54,7 @@ const grandes = await Promise.all(piezas.map((p) => (p.tipo === "foto" ? getImag
             </button>
           ) : (
             <button type="button" class="mosaico__boton" data-visor-img={grandes[i]!.src} data-visor-alt={p.alt}>
-              <span class="foto"><Picture formats={["avif", "webp"]} src={p.src} alt={p.alt} widths={[320, 560, 893].filter((w) => w <= p.src.width)} sizes="(min-width: 1000px) 25vw, 50vw" style={p.ajuste ? `object-position: ${p.ajuste}` : undefined} /></span>
+              <span class="foto"><Picture formats={["avif", "webp"]} src={p.src} alt={p.alt} widths={[320, 560, 893].filter((w) => w < p.src.width).concat(p.src.width)} sizes="(min-width: 1000px) 25vw, 50vw" style={p.ajuste ? `object-position: ${p.ajuste}` : undefined} /></span>
             </button>
           )}
         </li>

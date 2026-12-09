@@ -22,4 +22,7 @@ import { enlaceWhatsApp } from "../config/site";
   .wa-flotante:hover { background: var(--mocha); gap: 0.6rem; }
   .wa-flotante:hover .wa-flotante__texto { max-width: 8rem; }
   :global(html:not(.js)) .wa-flotante { opacity: 1; transform: none; pointer-events: auto; }
+  /* Netlify (plan gratuito) inserta su insignia fija abajo a la derecha (iframe #nl-badge-frame, 64 px):
+     el botón se coloca encima para que ninguno tape al otro. */
+  :global(body:has(#nl-badge-frame)) .wa-flotante { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 64px); }
 </style>
