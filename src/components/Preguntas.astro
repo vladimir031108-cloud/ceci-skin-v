@@ -1,0 +1,37 @@
+---
+import Icono from "./Icono.astro";
+import { preguntas } from "../data/preguntas";
+---
+<section class="seccion preguntas" id="preguntas" aria-labelledby="preguntas-titulo">
+  <div class="wrap preguntas__rejilla">
+    <div>
+      <p class="antetitulo">Preguntas frecuentes</p>
+      <h2 id="preguntas-titulo" class="titulo-seccion">Lo que conviene <em>saber antes.</em></h2>
+    </div>
+    <div class="acordeon">
+      {preguntas.map((q) => (
+        <details>
+          <summary><span>{q.p}</span><Icono nombre="mas" /></summary>
+          <p>{q.r}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .preguntas__rejilla { display: grid; gap: 2.5rem; }
+  @media (min-width: 900px) { .preguntas__rejilla { grid-template-columns: 0.8fr 1.2fr; gap: 5rem; } }
+  .acordeon { border-top: 1px solid var(--linea); }
+  .acordeon details { border-bottom: 1px solid var(--linea); }
+  .acordeon summary {
+    display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; min-height: 72px; padding: 1rem 0;
+    cursor: pointer; list-style: none; font-family: var(--serif); font-size: clamp(1.35rem, 2.2vw, 1.65rem); color: var(--tinta); line-height: 1.2;
+    transition: color 0.2s;
+  }
+  .acordeon summary::-webkit-details-marker { display: none; }
+  .acordeon summary:hover { color: var(--mocha); }
+  .acordeon summary :global(.icono) { flex: none; width: 20px; height: 20px; color: var(--dorado-texto); transition: transform 0.3s var(--suave-curva); }
+  .acordeon details[open] summary :global(.icono) { transform: rotate(45deg); }
+  .acordeon details p { margin: 0 0 1.5rem; max-width: 40rem; color: var(--suave); }
+</style>

@@ -1,0 +1,55 @@
+---
+import "@fontsource-variable/cormorant-garamond/wght.css";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+import "@fontsource-variable/jost/wght.css";
+import "../styles/global.css";
+import { site } from "../config/site";
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  datosEstructurados?: object[];
+  indexar?: boolean;
+}
+const { titulo = site.titulo, descripcion = site.descripcion, datosEstructurados = [], indexar = true } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const imagenSocial = new URL("/og.jpg", Astro.site);
+---
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {indexar && <link rel="canonical" href={canonica} />}
+    {!indexar && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#fbf7f1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content={site.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagenSocial} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ceci.skin.v · Skin & Wellness Studio a domicilio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={imagenSocial} />
+
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    {datosEstructurados.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+  </head>
+  <body>
+    <a class="salto" href="#contenido">Saltar al contenido</a>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,84 @@
+---
+import Base from "../layouts/Base.astro";
+import Cabecera from "../components/Cabecera.astro";
+import Hero from "../components/Hero.astro";
+import Experiencia from "../components/Experiencia.astro";
+import Tratamientos from "../components/Tratamientos.astro";
+import Domicilio from "../components/Domicilio.astro";
+import Paquetes from "../components/Paquetes.astro";
+import Galeria from "../components/Galeria.astro";
+import Reserva from "../components/Reserva.astro";
+import Preguntas from "../components/Preguntas.astro";
+import Cierre from "../components/Cierre.astro";
+import WhatsAppFlotante from "../components/WhatsAppFlotante.astro";
+import { site } from "../config/site";
+import { categorias, tratamientosPorCategoria } from "../data/tratamientos";
+import { preguntas } from "../data/preguntas";
+
+const url = new URL("/", Astro.site).href;
+
+// Negocio que atiende a domicilio: sin dirección física, con zona de servicio.
+const negocio = {
+  "@context": "https://schema.org",
+  "@type": "HealthAndBeautyBusiness",
+  "@id": `${url}#negocio`,
+  name: site.nombre,
+  alternateName: `${site.nombre} · ${site.descriptor}`,
+  description: site.descripcion,
+  url,
+  image: new URL("/og.jpg", Astro.site).href,
+  logo: new URL("/apple-touch-icon.png", Astro.site).href,
+  telephone: site.whatsapp.visible.replace(/\s/g, ""),
+  priceRange: "$300 – $1,250 MXN",
+  currenciesAccepted: "MXN",
+  areaServed: [
+    { "@type": "City", name: "Tehuitzingo", containedInPlace: { "@type": "State", name: "Puebla" } },
+    { "@type": "AdministrativeArea", name: "Alrededores de Tehuitzingo, Puebla" },
+  ],
+  sameAs: [site.instagram.url],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Tratamientos a domicilio",
+    itemListElement: categorias.map((c) => ({
+      "@type": "OfferCatalog",
+      name: c.nombre,
+      itemListElement: tratamientosPorCategoria(c.id).map((t) => ({
+        "@type": "Offer",
+        price: t.precio,
+        priceCurrency: "MXN",
+        itemOffered: { "@type": "Service", name: t.nombre, description: t.resumen, areaServed: site.zona },
+      })),
+    })),
+  },
+};
+
+const faq = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: preguntas.map((q) => ({
+    "@type": "Question",
+    name: q.p,
+    acceptedAnswer: { "@type": "Answer", text: q.r },
+  })),
+};
+
+const sitioWeb = { "@context": "https://schema.org", "@type": "WebSite", name: site.nombre, url, inLanguage: "es-MX" };
+---
+<Base datosEstructurados={[negocio, faq, sitioWeb]}>
+  <Cabecera />
+  <main id="contenido">
+    <Hero />
+    <Experiencia />
+    <Tratamientos />
+    <Domicilio />
+    <Paquetes />
+    <Galeria />
+    <Reserva />
+    <Preguntas />
+  </main>
+  <Cierre />
+  <WhatsAppFlotante />
+  <script>
+    import "../scripts/sitio.ts";
+  </script>
+</Base>

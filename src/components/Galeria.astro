@@ -1,0 +1,131 @@
+---
+import { Picture, getImage } from "astro:assets";
+import Icono from "./Icono.astro";
+import vapor from "../assets/images/owner/facial-vapor.jpg";
+import mascarilla from "../assets/images/owner/facial-mascarilla.jpg";
+import final from "../assets/images/owner/facial-final.jpg";
+import yesoCartel from "../assets/images/owner/yeso-cartel.jpg";
+import yesoLateral from "../assets/images/owner/yeso-lateral.jpg";
+import yesoFrente from "../assets/images/owner/yeso-frente.jpg";
+import madero from "../assets/images/owner/madero.jpg";
+import reposo from "../assets/images/owner/masaje-reposo.jpg";
+import miniaturaA from "../assets/images/owner/poster-video-a.jpg";
+import miniaturaB from "../assets/images/owner/ventosas-aplicacion.jpg";
+import { site } from "../config/site";
+
+// Galería solo con material real de la propietaria (fotos y videos de sus sesiones).
+// Para agregar fotos: guárdalas en src/assets/images/owner, impórtalas y súmalas a `piezas`.
+// forma: "ancha" ocupa dos columnas; "alta", dos filas; "grande", ambas (móvil y tableta).
+// area: posición fija en la composición de escritorio (ver grid-template-areas abajo).
+type Pieza =
+  | { tipo: "foto"; src: ImageMetadata; alt: string; forma?: string; ajuste?: string; area: string }
+  | { tipo: "video"; src: string; poster: string; alt: string; miniatura: ImageMetadata; forma?: string; area: string };
+const piezas: Pieza[] = [
+  { tipo: "video", src: "/media/video-b.mp4", poster: "/media/video-b.webp", miniatura: miniaturaB, alt: "Video: aplicación de ventosas en la espalda", forma: "grande", area: "b" },
+  { tipo: "foto", src: vapor, alt: "Facial con vapor y protectores en la zona de los ojos", forma: "ancha", area: "v" },
+  { tipo: "foto", src: madero, alt: "Maderoterapia con instrumentos de madera en el brazo", forma: "alta", area: "m" },
+  { tipo: "foto", src: mascarilla, alt: "Mascarilla facial durante una limpieza profunda", area: "k" },
+  { tipo: "video", src: "/media/video-a.mp4", poster: "/media/video-a.webp", miniatura: miniaturaA, alt: "Video: masaje relajante de manos", forma: "alta", area: "a" },
+  { tipo: "foto", src: yesoCartel, alt: "Vendas de yeso aplicadas en abdomen y cintura", forma: "ancha", area: "c" },
+  { tipo: "foto", src: final, alt: "Piel limpia e hidratada al terminar un facial", forma: "ancha", area: "x" },
+  { tipo: "foto", src: yesoFrente, alt: "Vista frontal de las vendas de yeso en la cintura", area: "f" },
+  { tipo: "foto", src: reposo, alt: "Clienta recostada y relajada durante un masaje", area: "r" },
+  { tipo: "foto", src: yesoLateral, alt: "Vista lateral de las vendas de yeso en la cintura", area: "l" },
+];
+const grandes = await Promise.all(piezas.map((p) => (p.tipo === "foto" ? getImage({ src: p.src, width: Math.min(p.src.width, 1400), format: "webp" }) : null)));
+---
+<section class="seccion galeria" id="galeria" aria-labelledby="galeria-titulo">
+  <div class="wrap">
+    <div class="encabezado encabezado--dividido">
+      <div>
+        <p class="antetitulo">Galería · material real</p>
+        <h2 id="galeria-titulo" class="titulo-seccion">Así se viven <em>nuestras sesiones.</em></h2>
+      </div>
+      <p class="entrada">Fotografías y videos de tratamientos realizados por ceci.skin.v. Toca cualquiera para verlo completo.</p>
+    </div>
+
+    <ul class="mosaico" role="list">
+      {piezas.map((p, i) => (
+        <li class:list={["mosaico__item", p.forma && `mosaico__item--${p.forma}`]} style={`--area: ${p.area}`}>
+          {p.tipo === "video" ? (
+            <button type="button" class="mosaico__boton" data-visor-video={p.src} data-visor-poster={p.poster} data-visor-alt={p.alt}>
+              <span class="foto"><Picture formats={["avif", "webp"]} src={p.miniatura} alt="" widths={[320, 560, 900].filter((w) => w <= p.miniatura.width)} sizes="(min-width: 1000px) 50vw, 100vw" /></span>
+              <span class="mosaico__play"><Icono nombre="play" /><span class="sr-only">Ver {p.alt.toLowerCase()}</span></span>
+            </button>
+          ) : (
+            <button type="button" class="mosaico__boton" data-visor-img={grandes[i]!.src} data-visor-alt={p.alt}>
+              <span class="foto"><Picture formats={["avif", "webp"]} src={p.src} alt={p.alt} widths={[320, 560, 893].filter((w) => w <= p.src.width)} sizes="(min-width: 1000px) 25vw, 50vw" style={p.ajuste ? `object-position: ${p.ajuste}` : undefined} /></span>
+            </button>
+          )}
+        </li>
+      ))}
+      <li class="mosaico__item mosaico__item--ancha mosaico__instagram" style="--area: i">
+        <a href={site.instagram.url} target="_blank" rel="noopener">
+          <Icono nombre="instagram" />
+          <span class="mosaico__ig-texto">Más sesiones en Instagram</span>
+          <span class="mosaico__ig-usuario">@{site.instagram.usuario}</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <dialog class="visor" aria-label="Visor de galería" data-visor>
+    <div class="visor__marco" data-visor-marco></div>
+    <button class="visor__control visor__cerrar" type="button" data-visor-cerrar aria-label="Cerrar visor"><Icono nombre="cerrar" /></button>
+    <button class="visor__control visor__anterior" type="button" data-visor-anterior aria-label="Anterior"><Icono nombre="anterior" /></button>
+    <button class="visor__control visor__siguiente" type="button" data-visor-siguiente aria-label="Siguiente"><Icono nombre="siguiente" /></button>
+  </dialog>
+</section>
+
+<style>
+  .mosaico { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 180px; grid-auto-flow: dense; }
+  @media (min-width: 1000px) { .mosaico { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 230px; gap: 1.1rem; } }
+  @media (min-width: 1000px) {
+    .mosaico { grid-template-areas: "b b v v" "b b m k" "a f m l" "a c c r" "x x i i"; }
+    .mosaico .mosaico__item { grid-area: var(--area); }
+  }
+  .mosaico__item--ancha { grid-column: span 2; }
+  .mosaico__item--alta { grid-row: span 2; }
+  .mosaico__item--grande { grid-column: span 2; grid-row: span 2; }
+  .mosaico__boton { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; cursor: zoom-in; background: none; }
+  .mosaico__boton .foto { height: 100%; }
+  .mosaico__boton .foto::after { content: ""; position: absolute; inset: 0; background: rgb(47 34 28 / 0); transition: background-color 0.4s; }
+  .mosaico__boton:hover .foto::after { background: rgb(47 34 28 / 0.12); }
+  .mosaico__play {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 72px; height: 72px; display: grid; place-items: center;
+    border-radius: 50%; background: rgb(251 247 241 / 0.9); color: var(--tinta); transition: transform 0.35s var(--suave-curva);
+  }
+  .mosaico__play :global(.icono) { width: 26px; height: 26px; margin-left: 3px; }
+  .mosaico__boton:hover .mosaico__play { transform: scale(1.06); }
+  .mosaico__instagram a {
+    height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5rem; padding: 1rem; text-align: center;
+    background: var(--mocha-oscuro); color: var(--champagne); text-decoration: none; border-radius: var(--radio-foto);
+    transition: background-color 0.3s;
+  }
+  .mosaico__instagram a:hover { background: var(--mocha); }
+  .mosaico__instagram :global(.icono) { width: 30px; height: 30px; margin-bottom: 0.5rem; transition: transform 0.35s var(--suave-curva); }
+  .mosaico__instagram a:hover :global(.icono) { transform: scale(1.08); }
+  .mosaico__ig-texto { font-family: var(--serif); font-size: 1.6rem; color: var(--marfil); line-height: 1.1; }
+  .mosaico__ig-usuario { font-size: 0.78rem; letter-spacing: 0.14em; }
+
+  .visor { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(30 22 18 / 0.95); color: var(--marfil); }
+  .visor[open] { display: grid; place-items: center; animation: fondo-visor 0.35s ease; }
+  @keyframes fondo-visor { from { opacity: 0; } }
+  .visor::backdrop { background: transparent; }
+  .visor__marco { width: min(92vw, 1100px); height: min(84vh, 900px); display: grid; place-items: center; }
+  .visor__marco :is(img, video) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: var(--radio-foto); }
+  .visor__control {
+    position: absolute; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%;
+    border: 1px solid rgb(251 247 241 / 0.35); background: rgb(30 22 18 / 0.5); color: var(--marfil); cursor: pointer;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .visor__control:hover { background: var(--marfil); color: var(--tinta); }
+  .visor__control :global(.icono) { width: 22px; height: 22px; }
+  .visor__cerrar { top: 1rem; right: 1rem; }
+  .visor__anterior { left: 1rem; top: 50%; translate: 0 -50%; }
+  .visor__siguiente { right: 1rem; top: 50%; translate: 0 -50%; }
+  @media (max-width: 700px) {
+    .visor__anterior, .visor__siguiente { top: auto; bottom: 1.25rem; translate: none; }
+    .visor__marco { height: 76vh; }
+  }
+</style>

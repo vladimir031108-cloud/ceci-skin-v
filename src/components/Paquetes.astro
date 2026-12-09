@@ -1,0 +1,98 @@
+---
+import { Picture } from "astro:assets";
+import Icono from "./Icono.astro";
+import foto from "../assets/images/body-treatments/madero-herramienta.jpg";
+import { promociones } from "../data/promociones";
+import { formatoPrecio } from "../config/site";
+const activas = promociones.filter((p) => p.activa);
+const [principal, ...resto] = activas;
+---
+{principal && (
+  <section class="seccion seccion--nude paquetes" id="paquetes" aria-labelledby="paquetes-titulo">
+    <div class="wrap">
+      <div class="encabezado encabezado--dividido">
+        <div>
+          <p class="antetitulo">Paquetes y promociones</p>
+          <h2 id="paquetes-titulo" class="titulo-seccion">Constancia que <em>se nota en el precio.</em></h2>
+        </div>
+        <p class="entrada">Paquetes pensados para darle continuidad a tu cuidado. Las promociones vigentes aparecen aquí.</p>
+      </div>
+
+      <article class="destacado">
+        <div class="foto destacado__foto">
+          <Picture formats={["avif", "webp"]} src={foto} alt="Mano sosteniendo un instrumento de madera para maderoterapia" widths={[480, 720, 960, 1300]} sizes="(min-width: 900px) 42vw, 100vw" />
+          <span class="etiqueta-foto">Imagen ilustrativa</span>
+        </div>
+        <div class="destacado__cuerpo">
+          <p class="destacado__sello">{principal.etiqueta} destacado</p>
+          <h3>{principal.titulo}</h3>
+          <p class="destacado__descripcion">{principal.descripcion}</p>
+          <div class="destacado__precio">
+            <p class="destacado__monto">{formatoPrecio(principal.precio)}</p>
+            {principal.notaPrecio && <p class="destacado__nota">{principal.notaPrecio}</p>}
+          </div>
+          {principal.ahorro && (
+            <p class="destacado__ahorro">{principal.ahorro}</p>
+          )}
+          <ul>{principal.incluye.map((x) => <li>{x}</li>)}</ul>
+          {principal.vigencia && <p class="destacado__vigencia">{principal.vigencia}</p>}
+          <a class="boton boton--claro" href="#reservar" data-reservar={principal.tratamientoId}>
+            <Icono nombre="whatsapp" /> Solicitar paquete
+          </a>
+        </div>
+      </article>
+
+      {resto.length > 0 && (
+        <div class="paquetes__lista">
+          {resto.map((p) => (
+            <article class="paquete">
+              <p class="paquete__etiqueta">{p.etiqueta}</p>
+              <h3>{p.titulo}</h3>
+              <p>{p.descripcion}</p>
+              <p class="paquete__precio">{formatoPrecio(p.precio)}{p.notaPrecio && <small>{p.notaPrecio}</small>}</p>
+              <a class="boton" href="#reservar" data-reservar={p.tratamientoId}><Icono nombre="whatsapp" /> Solicitar</a>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  .destacado { display: grid; background: var(--mocha-oscuro); color: var(--arena); border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); }
+  .destacado__foto { aspect-ratio: 4 / 3; border-radius: 0; }
+  .etiqueta-foto {
+    position: absolute; left: 1rem; bottom: 1rem; padding: 0.3rem 0.7rem; border-radius: 999px;
+    font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; background: rgb(53 38 31 / 0.78); color: var(--champagne);
+  }
+  .destacado__cuerpo { position: relative; padding: clamp(2rem, 5vw, 4rem); display: flex; flex-direction: column; align-items: flex-start; }
+  .destacado__cuerpo::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgb(196 160 106 / 0.35); border-radius: 2px; pointer-events: none; }
+  .destacado__sello { margin: 0 0 1.25rem; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dorado); }
+  .destacado h3 { color: var(--marfil); font-size: clamp(2.1rem, 3.6vw, 3.1rem); }
+  .destacado__descripcion { margin: 1rem 0 1.75rem; color: #d6c4b0; max-width: 30rem; }
+  .destacado__precio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; }
+  .destacado__monto { margin: 0; font-family: var(--serif); font-size: clamp(3rem, 6vw, 4.4rem); line-height: 1; color: var(--marfil); }
+  .destacado__nota { margin: 0; font-size: 0.95rem; color: var(--dorado); }
+  .destacado__ahorro {
+    margin: 1.25rem 0 0; padding: 0.55rem 1rem; border: 1px solid rgb(196 160 106 / 0.5); border-radius: 999px;
+    font-size: 0.85rem; color: var(--champagne);
+  }
+  .destacado ul { list-style: none; margin: 1.75rem 0 2rem; padding: 1.25rem 0 0; border-top: 1px solid var(--linea-clara); display: grid; gap: 0.5rem; width: 100%; }
+  .destacado li { position: relative; padding-left: 1.25rem; font-size: 0.98rem; }
+  .destacado li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--dorado); }
+  .destacado__vigencia { font-size: 0.85rem; color: #cdb9a5; }
+  .destacado .boton { position: relative; }
+  @media (min-width: 900px) {
+    .destacado { grid-template-columns: 1fr 1fr; }
+    .destacado__foto { aspect-ratio: auto; height: 100%; min-height: 560px; }
+  }
+  @media (max-width: 520px) { .destacado .boton { width: 100%; } }
+
+  .paquetes__lista { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+  @media (min-width: 800px) { .paquetes__lista { grid-template-columns: repeat(2, 1fr); } }
+  .paquete { background: var(--marfil); border-radius: var(--radio); padding: 2rem; }
+  .paquete__etiqueta { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dorado-texto); }
+  .paquete__precio { font-family: var(--serif); font-size: 2.2rem; color: var(--tinta); display: grid; }
+  .paquete__precio small { font-family: var(--sans); font-size: 0.85rem; color: var(--dorado-texto); }
+</style>

@@ -1,0 +1,31 @@
+---
+import Marca from "./Marca.astro";
+import { navegacion } from "../data/navegacion";
+import { site } from "../config/site";
+---
+<header class="cabecera" data-cabecera>
+  <div class="wrap">
+    <Marca />
+    <nav class="nav" aria-label="Principal">
+      <ul class="nav__lista">
+        {navegacion.map((n) => <li><a href={n.href}>{n.texto}</a></li>)}
+      </ul>
+      <a class="boton" href="#reservar">Reservar cita</a>
+      <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-movil" data-menu-boton>
+        <span data-menu-texto>Menú</span>
+        <span class="menu-boton__lineas" aria-hidden="true"></span>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" data-menu>
+  <nav aria-label="Menú móvil">
+    <ol>
+      {navegacion.map((n) => <li><a href={n.href} data-cerrar-menu>{n.texto}</a></li>)}
+    </ol>
+  </nav>
+  <div class="menu-movil__pie">
+    <a class="boton" href="#reservar" data-cerrar-menu>Reservar mi experiencia</a>
+    <p class="menu-movil__zona">Solo a domicilio · {site.zona}</p>
+  </div>
+</div>

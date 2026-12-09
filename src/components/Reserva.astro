@@ -1,0 +1,108 @@
+---
+import Icono from "./Icono.astro";
+import { categorias, tratamientosPorCategoria } from "../data/tratamientos";
+import { site, formatoPrecio, enlaceWhatsApp } from "../config/site";
+---
+<section class="seccion seccion--champagne reserva" id="reservar" aria-labelledby="reserva-titulo">
+  <div class="wrap reserva__rejilla">
+    <div class="reserva__texto">
+      <p class="antetitulo">Solicitud de cita</p>
+      <h2 id="reserva-titulo" class="titulo-seccion">Reserva tu <em>experiencia.</em></h2>
+      <p class="entrada">
+        Completa los datos y se preparará tu mensaje de WhatsApp. Puedes revisarlo y modificarlo antes de enviarlo.
+      </p>
+      <ol class="reserva__notas">
+        <li><span>Tu mensaje es una <strong>solicitud</strong>: la cita queda confirmada solo cuando recibes respuesta por WhatsApp.</span></li>
+        <li>Comparte tu ubicación en la conversación para verificar la cobertura.</li>
+        <li>Este sitio no guarda tus datos: solo se usan para escribir el mensaje.</li>
+      </ol>
+    </div>
+
+    <form class="formulario" data-reserva novalidate data-numero={site.whatsapp.numero}>
+      <div class="campo campo--completo">
+        <label for="r-tratamiento">Tratamiento <span aria-hidden="true">*</span></label>
+        <select id="r-tratamiento" name="tratamiento" required aria-describedby="e-tratamiento">
+          <option value="">Selecciona un tratamiento</option>
+          {categorias.map((c) => (
+            <optgroup label={c.nombre}>
+              {tratamientosPorCategoria(c.id).map((t) => (
+                <option value={t.id} data-nombre={t.nombre} data-precio={formatoPrecio(t.precio)}>{t.nombre} · {formatoPrecio(t.precio)}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <p class="campo__error" id="e-tratamiento" data-error-para="r-tratamiento"></p>
+      </div>
+      <div class="campo campo--completo">
+        <label for="r-nombre">Tu nombre <span class="campo__opcional">(opcional)</span></label>
+        <input id="r-nombre" name="nombre" type="text" autocomplete="given-name" maxlength="60" />
+      </div>
+      <div class="campo">
+        <label for="r-fecha">Fecha deseada <span aria-hidden="true">*</span></label>
+        <input id="r-fecha" name="fecha" type="date" required aria-describedby="e-fecha" />
+        <p class="campo__error" id="e-fecha" data-error-para="r-fecha"></p>
+      </div>
+      <div class="campo">
+        <label for="r-hora">Horario deseado <span aria-hidden="true">*</span></label>
+        <input id="r-hora" name="hora" type="time" required aria-describedby="e-hora" />
+        <p class="campo__error" id="e-hora" data-error-para="r-hora"></p>
+      </div>
+      <div class="campo campo--completo">
+        <label for="r-localidad">Municipio o localidad <span aria-hidden="true">*</span></label>
+        <input id="r-localidad" name="localidad" type="text" required maxlength="80" list="localidades" autocomplete="address-level2" placeholder="Por ejemplo, Tehuitzingo" aria-describedby="e-localidad" />
+        <datalist id="localidades"><option value="Tehuitzingo"></option></datalist>
+        <p class="campo__error" id="e-localidad" data-error-para="r-localidad"></p>
+      </div>
+      <div class="campo campo--completo">
+        <div class="campo__fila">
+          <label for="r-mensaje">Tu mensaje</label>
+          <button type="button" class="campo__restablecer" data-restablecer hidden>Volver a generar</button>
+        </div>
+        <textarea id="r-mensaje" name="mensaje" rows="9" aria-describedby="ayuda-mensaje"></textarea>
+        <p class="campo__ayuda" id="ayuda-mensaje">Se completa solo con tus datos. Puedes editarlo libremente.</p>
+      </div>
+      <div class="formulario__enviar campo--completo">
+        <button class="boton" type="submit"><Icono nombre="whatsapp" /> Enviar solicitud por WhatsApp</button>
+        <p class="formulario__estado" role="status" aria-live="polite" data-estado></p>
+      </div>
+      <noscript>
+        <p class="campo--completo">También puedes escribir directamente a <a href={enlaceWhatsApp()}>WhatsApp {site.whatsapp.visible}</a>.</p>
+      </noscript>
+    </form>
+  </div>
+</section>
+
+<style>
+  .reserva__rejilla { display: grid; gap: 3rem; align-items: start; }
+  @media (min-width: 960px) { .reserva__rejilla { grid-template-columns: 0.8fr 1.2fr; gap: 5rem; } .reserva__texto { position: sticky; top: calc(var(--cabecera) + 2rem); } }
+  .reserva .entrada { margin: 1.5rem 0 2rem; }
+  .reserva__notas { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.9rem; counter-reset: n; }
+  .reserva__notas li { counter-increment: n; display: grid; grid-template-columns: 2rem 1fr; font-size: 0.95rem; color: var(--suave); }
+  .reserva__notas li::before { content: "0" counter(n); font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--dorado-texto); }
+  .reserva__notas strong { color: var(--tinta); font-weight: 500; }
+
+  .formulario { display: grid; gap: 1.25rem 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); background: var(--marfil); border-radius: var(--radio); box-shadow: var(--sombra); }
+  @media (min-width: 600px) { .formulario { grid-template-columns: 1fr 1fr; } .campo--completo { grid-column: 1 / -1; } }
+  .campo { display: grid; gap: 0.45rem; align-content: start; }
+  .campo label { font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500; color: var(--tinta); }
+  .campo label span[aria-hidden] { color: var(--dorado-texto); }
+  .campo__opcional { text-transform: none; letter-spacing: 0; color: var(--suave); font-weight: 400; }
+  .campo :is(input, select, textarea) {
+    width: 100%; min-height: 52px; padding: 0.8rem 1rem; border: 1px solid rgb(91 65 52 / 0.3); border-radius: var(--radio);
+    background: #fff; color: var(--tinta); font-size: 1rem; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .campo textarea { min-height: 220px; line-height: 1.55; resize: vertical; font-size: 0.95rem; }
+  .campo :is(input, select, textarea):hover { border-color: rgb(91 65 52 / 0.55); }
+  .campo :is(input, select, textarea):focus { outline: none; border-color: var(--mocha); box-shadow: 0 0 0 3px rgb(196 160 106 / 0.35); }
+  .campo [aria-invalid="true"] { border-color: #a1452e; }
+  .campo__error { margin: 0; min-height: 0; font-size: 0.85rem; color: #9a3f29; }
+  .campo__error:empty { display: none; }
+  .campo__ayuda { margin: 0; font-size: 0.82rem; color: var(--suave); }
+  .campo__fila { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .campo__restablecer { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font-size: 0.78rem; color: var(--dorado-texto); text-decoration: underline; text-underline-offset: 3px; }
+  .campo__restablecer:hover { color: var(--tinta); }
+  .formulario__enviar { display: grid; gap: 0.75rem; }
+  .formulario__enviar .boton { width: 100%; }
+  .formulario__estado { margin: 0; font-size: 0.88rem; color: var(--suave); text-align: center; }
+  .formulario__estado:empty { display: none; }
+</style>

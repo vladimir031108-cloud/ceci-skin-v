@@ -1,0 +1,308 @@
+---
+import { Picture } from "astro:assets";
+import Icono from "./Icono.astro";
+import { categorias, tratamientos, tratamientosPorCategoria } from "../data/tratamientos";
+import { formatoPrecio, enlaceWhatsApp } from "../config/site";
+---
+<section class="seccion seccion--champagne tratamientos" id="tratamientos" aria-labelledby="tratamientos-titulo">
+  <div class="wrap">
+    <div class="encabezado encabezado--dividido">
+      <div>
+        <p class="antetitulo">Tratamientos y precios</p>
+        <h2 id="tratamientos-titulo" class="titulo-seccion">Elige cómo quieres <em>cuidarte hoy.</em></h2>
+      </div>
+      <div class="tratamientos__intro">
+        <p class="entrada">
+          Trece tratamientos en cuatro categorías. Toca cualquiera para conocer en qué consiste,
+          para quién es adecuado y solicitar tu cita por WhatsApp.
+        </p>
+        <nav class="filtros" aria-label="Categorías de tratamientos">
+          {categorias.map((c) => <a href={`#cat-${c.id}`}>{c.nombre.replace("Tratamientos ", "")}</a>)}
+        </nav>
+      </div>
+    </div>
+
+    {categorias.map((c) => {
+      const lista = tratamientosPorCategoria(c.id);
+      return (
+        <div class="categoria" id={`cat-${c.id}`} data-categoria={c.id}>
+          <header class="categoria__encabezado">
+            <span class="numero">{c.numero}</span>
+            <h3>{c.nombre}</h3>
+            <p>{c.intro}</p>
+          </header>
+          <ul class="tarjetas" role="list" style={`--cols: ${c.id === "corporales" ? 4 : lista.length}`}>
+            {lista.map((t) => (
+              <li class="tarjeta">
+                <button type="button" class="tarjeta__boton" data-abrir-tratamiento={t.id} aria-haspopup="dialog">
+                  <span class="foto tarjeta__foto">
+                    <Picture formats={["avif", "webp"]} src={t.foto} alt="" widths={[240, 360, 520, 720]} sizes="(min-width: 1100px) 290px, (min-width: 700px) 45vw, 116px" />
+                    {t.fotoReal && <span class="etiqueta etiqueta--real">Foto real</span>}
+                  </span>
+                  <span class="tarjeta__cuerpo">
+                    <span class="tarjeta__nombre">{t.nombre}</span>
+                    <span class="tarjeta__resumen">{t.resumen}</span>
+                    <span class="tarjeta__pie">
+                      <span class="tarjeta__precio">
+                        {formatoPrecio(t.precio)}
+                        {t.notaPrecio && <small>{t.notaPrecio}</small>}
+                      </span>
+                      <span class="tarjeta__accion">Conocer tratamiento <Icono nombre="flecha" /></span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+            {c.id === "corporales" && (
+              <li class="tarjeta tarjeta--ayuda">
+                <div class="ayuda">
+                  <p class="numero">¿Dudas?</p>
+                  <p class="ayuda__titulo">¿No sabes qué tratamiento elegir?</p>
+                  <p class="ayuda__texto">Cuéntanos qué te gustaría sentir o mejorar y te orientamos antes de agendar.</p>
+                  <a class="boton boton--borde" href={enlaceWhatsApp("Hola, ceci.skin.v. Me gustaría que me orientaran para elegir un tratamiento.")} target="_blank" rel="noopener">
+                    <Icono nombre="whatsapp" /> Pedir orientación
+                  </a>
+                </div>
+              </li>
+            )}
+          </ul>
+        </div>
+      );
+    })}
+
+    <p class="tratamientos__nota">
+      Las fotografías marcadas como <strong>Foto real</strong> son de sesiones de ceci.skin.v; el resto son
+      imágenes ilustrativas de bancos fotográficos (<a href="/creditos/">créditos</a>).
+    </p>
+
+    <details class="carta">
+      <summary>
+        <span>Ver la lista completa de precios</span>
+        <Icono nombre="mas" />
+      </summary>
+      <div class="carta__columnas">
+        {categorias.map((c) => (
+          <div>
+            <h3>{c.nombre}</h3>
+            <ul role="list">
+              {tratamientosPorCategoria(c.id).map((t) => (
+                <li><span>{t.nombre}</span><span class="carta__puntos" aria-hidden="true"></span><strong>{formatoPrecio(t.precio)}</strong></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="carta__nota">Precios en pesos mexicanos. Servicio a domicilio en Tehuitzingo, Puebla y alrededores; la cobertura se confirma por WhatsApp.</p>
+    </details>
+  </div>
+
+  {tratamientos.map((t) => {
+    const cat = categorias.find((c) => c.id === t.categoria)!;
+    return (
+      <dialog class="ficha" id={`ficha-${t.id}`} aria-labelledby={`ficha-${t.id}-titulo`} data-ficha>
+        <div class="ficha__marco">
+          <button class="ficha__cerrar" type="button" data-cerrar-ficha aria-label="Cerrar ficha">
+            <Icono nombre="cerrar" />
+          </button>
+          <div class="foto ficha__foto">
+            <Picture formats={["avif", "webp"]} src={t.foto} alt={t.alt} widths={[480, 720, 960, 1200]} sizes="(min-width: 860px) 420px, 100vw" />
+            <span class:list={["etiqueta", t.fotoReal ? "etiqueta--real" : "etiqueta--ilustrativa"]}>{t.fotoReal ? "Foto real de ceci.skin.v" : "Imagen ilustrativa"}</span>
+          </div>
+          <div class="ficha__contenido">
+            <p class="antetitulo">{cat.nombre}</p>
+            <h3 id={`ficha-${t.id}-titulo`} class="ficha__titulo">{t.nombre}</h3>
+            <p class="ficha__precio">{formatoPrecio(t.precio)}{t.notaPrecio && <small> · {t.notaPrecio}</small>}</p>
+
+            <div class="ficha__bloques">
+              <section><h4>¿Qué es?</h4><p>{t.queEs}</p></section>
+              <section><h4>¿Para qué sirve?</h4><p>{t.paraQueSirve}</p></section>
+              <section>
+                <h4>Beneficios que se buscan</h4>
+                <ul>{t.beneficios.map((b) => <li>{b}</li>)}</ul>
+              </section>
+              <section><h4>¿Para quién puede ser adecuado?</h4><p>{t.paraQuien}</p></section>
+              <section><h4>¿Por qué elegirlo?</h4><p>{t.porQue}</p></section>
+              {t.precauciones && (
+                <section class="ficha__aviso"><h4>Antes de reservar</h4><p>{t.precauciones}</p></section>
+              )}
+            </div>
+
+            <div class="ficha__acciones">
+              <a class="boton" href="#reservar" data-reservar={t.id}>
+                <Icono nombre="whatsapp" /> Solicitar cita · {formatoPrecio(t.precio)}
+              </a>
+              <p>
+                <span>La cita se confirma por WhatsApp según disponibilidad.</span>
+                <a href={enlaceWhatsApp(`Hola, ceci.skin.v. Tengo una duda sobre ${t.nombre} (${formatoPrecio(t.precio)}).`)} target="_blank" rel="noopener">¿Dudas? Pregunta por WhatsApp</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </dialog>
+    );
+  })}
+</section>
+
+<style>
+  .tratamientos__intro { display: grid; gap: 1.75rem; justify-items: start; }
+  @media (min-width: 900px) { .tratamientos__intro { justify-items: end; } }
+  .filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .filtros a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem;
+    border: 1px solid var(--linea); border-radius: 999px; text-decoration: none;
+    font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texto);
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+  }
+  .filtros a:hover { background: var(--tinta); border-color: var(--tinta); color: var(--marfil); }
+
+  .categoria { padding-top: clamp(2.5rem, 5vw, 3.5rem); }
+  .categoria + .categoria { margin-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--linea); }
+  .categoria__encabezado { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: baseline; margin-bottom: 2rem; }
+  .categoria__encabezado h3 { font-size: clamp(1.9rem, 3vw, 2.5rem); }
+  .categoria__encabezado p { grid-column: 2; margin: 0.5rem 0 0; color: var(--suave); max-width: 34rem; }
+  @media (min-width: 900px) {
+    .categoria__encabezado { grid-template-columns: auto auto 1fr; column-gap: 1.25rem; }
+    .categoria__encabezado p { grid-column: 3; justify-self: end; text-align: right; margin: 0; }
+  }
+
+  /* Todas las tarjetas comparten tamaño y composición: foto vertical 4:5, nombre, resumen y precio. */
+  .tarjetas { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+  @media (min-width: 700px) { .tarjetas { grid-template-columns: repeat(2, 1fr); } }
+  /* Escritorio: cada categoría llena su fila completa (4, 3, 5 y 1 + ayuda). */
+  @media (min-width: 1100px) { .tarjetas { grid-template-columns: repeat(var(--cols, 4), 1fr); } }
+  /* Tableta: dos columnas; una última tarjeta impar ocupa la fila completa en horizontal. */
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .tarjeta:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .tarjeta:last-child:nth-child(odd) .tarjeta__boton { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
+    .tarjeta:last-child:nth-child(odd) .tarjeta__foto { aspect-ratio: auto; height: 100%; min-height: 320px; }
+    .tarjeta:last-child:nth-child(odd) .tarjeta__cuerpo { padding: 2rem; }
+  }
+  .tarjeta__boton {
+    width: 100%; height: 100%; padding: 0; border: 0; text-align: left; cursor: pointer;
+    display: grid; grid-template-rows: auto 1fr; background: var(--marfil); border-radius: var(--radio); overflow: hidden;
+    transition: transform 0.35s var(--suave-curva), box-shadow 0.35s var(--suave-curva);
+  }
+  .tarjeta__boton:hover { transform: translateY(-2px); box-shadow: var(--sombra); }
+  .tarjeta__foto { aspect-ratio: 4 / 5; border-radius: 0; }
+  .tarjeta__cuerpo { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.35rem 1.35rem 1.1rem; }
+  .tarjeta__nombre { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; color: var(--tinta); font-weight: 500; }
+  .tarjeta__resumen { font-size: 0.94rem; color: var(--suave); line-height: 1.55; }
+  .tarjeta__pie { margin-top: auto; padding-top: 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1rem; border-top: 1px solid var(--linea); }
+  .tarjeta__precio { font-family: var(--serif); font-size: 1.45rem; color: var(--tinta); display: grid; line-height: 1.1; }
+  .tarjeta__precio small { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--dorado-texto); }
+  .tarjeta__accion {
+    display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px;
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tinta);
+  }
+  .tarjeta__accion :global(.icono) { width: 15px; height: 15px; transition: transform 0.3s var(--suave-curva); }
+  .tarjeta__boton:hover .tarjeta__accion :global(.icono) { transform: translateX(4px); }
+
+  .etiqueta {
+    position: absolute; left: 0.75rem; top: 0.75rem; z-index: 1; display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase;
+    background: rgb(251 247 241 / 0.92); color: var(--tinta); backdrop-filter: blur(6px);
+  }
+  .etiqueta--real::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--dorado); }
+  .etiqueta--ilustrativa { background: rgb(53 38 31 / 0.78); color: var(--champagne); }
+
+  .tarjeta--ayuda { display: flex; }
+  .ayuda {
+    width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.75rem;
+    padding: clamp(1.75rem, 3vw, 2.5rem); border: 1px solid var(--linea); border-radius: var(--radio);
+  }
+  .ayuda .numero { margin: 0; }
+  .ayuda__titulo { margin: 0; font-family: var(--serif); font-size: clamp(1.7rem, 2.4vw, 2.1rem); line-height: 1.1; color: var(--tinta); }
+  .ayuda__texto { margin: 0 0 0.5rem; color: var(--suave); max-width: 24rem; }
+  @media (min-width: 1100px) { .tarjeta--ayuda { grid-column: span 3; } .ayuda { padding: 3rem 3.5rem; } }
+  @media (min-width: 700px) and (max-width: 1099px) { .tarjeta--ayuda { grid-column: auto; } }
+
+  .tratamientos__nota { margin: 2.5rem 0 0; font-size: 0.85rem; color: var(--suave); }
+  .tratamientos__nota strong { font-weight: 500; color: var(--texto); }
+  .tratamientos__nota a { color: var(--dorado-texto); text-underline-offset: 3px; }
+
+  /* Móvil: filas compactas para recorrer los 13 precios rápido. */
+  @media (max-width: 699px) {
+    .tarjeta__boton { grid-template-columns: 116px 1fr; grid-template-rows: none; }
+    .tarjeta__foto { aspect-ratio: auto; height: 100%; min-height: 160px; }
+    .tarjeta__cuerpo { padding: 1rem 1rem 0.75rem; gap: 0.35rem; }
+    .tarjeta__nombre { font-size: 1.3rem; }
+    .tarjeta__resumen { font-size: 0.88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .tarjeta__pie { padding-top: 0.5rem; }
+    .tarjeta__precio { font-size: 1.25rem; }
+    .tarjeta__accion { font-size: 0.66rem; }
+    .etiqueta { left: 0.4rem; top: 0.4rem; padding: 0.25rem 0.5rem; font-size: 0.56rem; letter-spacing: 0.1em; }
+  }
+
+  /* Carta de precios */
+  .carta { margin-top: clamp(3rem, 6vw, 4.5rem); border: 1px solid var(--linea); border-radius: var(--radio); background: var(--marfil); }
+  .carta summary {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    min-height: 64px; padding: 0 1.5rem; cursor: pointer; list-style: none;
+    font-size: 0.82rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tinta);
+  }
+  .carta summary::-webkit-details-marker { display: none; }
+  .carta summary :global(.icono) { width: 20px; height: 20px; transition: transform 0.3s var(--suave-curva); }
+  .carta[open] summary :global(.icono) { transform: rotate(45deg); }
+  .carta summary:hover { color: var(--mocha); }
+  .carta__columnas { display: grid; gap: 2rem 3.5rem; padding: 1rem 1.5rem 0; }
+  @media (min-width: 800px) { .carta__columnas { grid-template-columns: 1fr 1fr; padding: 1rem 2.5rem 0; } }
+  .carta h3 { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .carta ul { list-style: none; margin: 0; padding: 0; }
+  .carta li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.45rem 0; font-size: 0.98rem; }
+  .carta__puntos { flex: 1; border-bottom: 1px dotted rgb(91 65 52 / 0.4); transform: translateY(-4px); min-width: 1rem; }
+  .carta li strong { font-weight: 500; color: var(--tinta); white-space: nowrap; }
+  .carta__nota { padding: 1.5rem; margin: 0; font-size: 0.85rem; color: var(--suave); }
+  @media (min-width: 800px) { .carta__nota { padding: 1.5rem 2.5rem 2rem; } }
+
+  /* Ficha del tratamiento (modal) */
+  .ficha {
+    width: min(100% - 2rem, 1000px); max-height: min(90vh, 820px); padding: 0; border: 0;
+    border-radius: var(--radio); background: var(--marfil); color: var(--texto); box-shadow: 0 40px 120px -30px rgb(30 20 15 / 0.6);
+    overflow: hidden;
+  }
+  .ficha::backdrop { background: rgb(47 34 28 / 0.55); backdrop-filter: blur(4px); }
+  .ficha[open] { animation: ficha-entra 0.45s var(--suave-curva); }
+  .ficha[open]::backdrop { animation: fondo-entra 0.45s ease; }
+  @keyframes ficha-entra { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+  @keyframes fondo-entra { from { opacity: 0; } }
+  .ficha__marco { position: relative; display: grid; max-height: inherit; }
+  .ficha__foto { border-radius: 0; }
+  .ficha__contenido { position: relative; overflow-y: auto; padding: clamp(1.75rem, 4vw, 3rem); overscroll-behavior: contain; }
+  .ficha__cerrar {
+    position: absolute; z-index: 2; top: 0.75rem; right: 0.75rem; width: 44px; height: 44px; display: grid; place-items: center;
+    border: 1px solid var(--linea); border-radius: 50%; background: var(--marfil); cursor: pointer; color: var(--tinta);
+    transition: background-color 0.25s, color 0.25s, transform 0.25s;
+  }
+  .ficha__cerrar:hover { background: var(--tinta); color: var(--marfil); transform: rotate(90deg); }
+  .ficha__cerrar :global(.icono) { width: 20px; height: 20px; }
+  .ficha__titulo { font-size: clamp(2rem, 4vw, 2.75rem); padding-right: 2.5rem; }
+  .ficha__precio { margin: 0.75rem 0 0; font-family: var(--serif); font-size: 1.6rem; color: var(--mocha); }
+  .ficha__precio small { font-family: var(--sans); font-size: 0.85rem; color: var(--dorado-texto); }
+  .ficha__bloques { display: grid; gap: 1.4rem; margin-top: 1.75rem; padding-top: 1.75rem; border-top: 1px solid var(--linea); }
+  .ficha__bloques h4 { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500; color: var(--dorado-texto); margin-bottom: 0.4rem; }
+  .ficha__bloques p { margin: 0; font-size: 1rem; }
+  .ficha__bloques ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+  .ficha__bloques li { position: relative; padding-left: 1.25rem; }
+  .ficha__bloques li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--dorado-texto); }
+  .ficha__aviso { padding: 1.1rem 1.25rem; background: var(--champagne); border-left: 2px solid var(--dorado); }
+  .ficha__aviso p { font-size: 0.92rem; }
+  .ficha__acciones {
+    position: sticky; bottom: calc(-1 * clamp(1.75rem, 4vw, 3rem)); margin: 2rem calc(-1 * clamp(1.75rem, 4vw, 3rem)) calc(-1 * clamp(1.75rem, 4vw, 3rem));
+    padding: 1.25rem clamp(1.75rem, 4vw, 3rem); background: var(--marfil); border-top: 1px solid var(--linea);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem;
+  }
+  .ficha__acciones p { margin: 0; font-size: 0.82rem; color: var(--suave); flex: 1 1 14rem; }
+  .ficha__acciones p a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tinta); font-weight: 500; text-underline-offset: 3px; }
+  @media (min-width: 860px) {
+    .ficha__marco { grid-template-columns: 400px 1fr; height: min(90vh, 820px); }
+    .ficha__foto { height: 100%; }
+  }
+  @media (max-width: 859px) {
+    .ficha { width: 100%; max-width: 100%; max-height: 100%; height: 100%; margin: 0; border-radius: 0; }
+    .ficha__marco { height: 100%; grid-template-rows: auto 1fr; }
+    .ficha__foto { height: 32vh; }
+    .ficha__acciones { padding-block: 0.9rem 0.4rem; gap: 0.25rem; }
+    .ficha__acciones .boton { width: 100%; }
+    .ficha__acciones p { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 0.75rem; font-size: 0.76rem; }
+  }
+</style>

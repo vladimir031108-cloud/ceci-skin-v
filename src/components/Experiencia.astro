@@ -1,0 +1,79 @@
+---
+import Icono from "./Icono.astro";
+const pilares = [
+  { t: "Atención personalizada", d: "Cada cita empieza por escucharte: qué sientes, qué buscas y qué necesita tu piel o tu cuerpo ese día." },
+  { t: "En la comodidad de tu casa", d: "Sin traslados ni prisas. Al terminar no tienes que manejar ni salir: solo seguir descansando." },
+  { t: "Piel y cuerpo, en un solo lugar", d: "Masajes, faciales y tratamientos corporales para cuidar tu bienestar de forma completa." },
+  { t: "Un momento solo para ti", d: "Un espacio tranquilo para bajar el ritmo y dedicarte el tiempo que normalmente das a los demás." },
+];
+---
+<section class="seccion experiencia" id="experiencia" aria-labelledby="experiencia-titulo">
+  <div class="wrap experiencia__rejilla">
+    <div class="experiencia__media">
+      <!-- Videos reales de la propietaria (public/media/). Se reproducen sin sonido solo cuando están a la vista. -->
+      <div class="foto experiencia__video experiencia__video--ancho">
+        <video src="/media/video-b.mp4" poster="/media/video-b.webp" muted loop playsinline preload="none" data-video-ambiente aria-label="Video real: aplicación de ventosas en la espalda durante una sesión" width="1024" height="576"></video>
+      </div>
+      <div class="foto experiencia__video experiencia__video--alto">
+        <video src="/media/video-a.mp4" poster="/media/video-a.webp" muted loop playsinline preload="none" data-video-ambiente aria-label="Video real: masaje relajante de manos durante una sesión" width="480" height="624"></video>
+      </div>
+      <button class="experiencia__pausa" type="button" data-video-pausa aria-pressed="false" aria-label="Pausar videos">
+        <Icono nombre="pausa" class="i-pausa" /><Icono nombre="play" class="i-play" />
+      </button>
+      <p class="experiencia__sello"><span class="punto" aria-hidden="true"></span>Videos reales de sesiones de ceci.skin.v</p>
+    </div>
+    <div class="experiencia__texto">
+      <p class="antetitulo">La experiencia ceci</p>
+      <h2 id="experiencia-titulo" class="titulo-seccion">Bienestar que <em>llega a tu puerta.</em></h2>
+      <p class="entrada">
+        ceci.skin.v es un estudio de cuidado de la piel y bienestar que trabaja exclusivamente a domicilio.
+        Llevamos a tu casa una experiencia tranquila, cuidada en cada detalle y pensada alrededor de ti.
+      </p>
+      <ol class="pilares">
+        {pilares.map((p, i) => (
+          <li>
+            <span class="numero">0{i + 1}</span>
+            <div><h3>{p.t}</h3><p>{p.d}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .experiencia__rejilla { display: grid; gap: clamp(3rem, 6vw, 6rem); align-items: center; }
+  @media (min-width: 960px) { .experiencia__rejilla { grid-template-columns: 1fr 1fr; } }
+  .experiencia__media { position: relative; padding-bottom: 14%; }
+  .experiencia__video :global(video) { width: 100%; height: 100%; object-fit: cover; }
+  .experiencia__video--ancho { aspect-ratio: 16 / 10; width: 88%; border-radius: var(--radio); }
+  .experiencia__video--alto {
+    position: absolute; right: 0; bottom: 0; width: 38%; aspect-ratio: 4 / 5;
+    border: 8px solid var(--marfil); border-radius: var(--radio); box-shadow: var(--sombra);
+  }
+  .experiencia__pausa {
+    position: absolute; left: 1rem; top: 1rem; width: 44px; height: 44px; display: grid; place-items: center;
+    border: 1px solid rgb(251 247 241 / 0.6); border-radius: 50%; background: rgb(53 38 31 / 0.5); color: var(--marfil);
+    cursor: pointer; backdrop-filter: blur(6px); transition: background-color 0.25s;
+  }
+  .experiencia__pausa:hover { background: rgb(53 38 31 / 0.8); }
+  .experiencia__pausa :global(.icono) { width: 18px; height: 18px; }
+  .experiencia__pausa :global(.i-play), .experiencia__pausa[aria-pressed="true"] :global(.i-pausa) { display: none; }
+  .experiencia__pausa[aria-pressed="true"] :global(.i-play) { display: block; }
+  .experiencia__sello {
+    position: absolute; left: 0; bottom: 0; margin: 0; max-width: 56%;
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texto);
+  }
+  @media (max-width: 639px) {
+    .experiencia__media { padding-bottom: 26%; }
+    .experiencia__sello { max-width: 54%; font-size: 0.64rem; letter-spacing: 0.12em; }
+  }
+  .punto { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dorado); box-shadow: 0 0 0 3px rgb(196 160 106 / 0.25); }
+  .experiencia .entrada { margin: 1.5rem 0 2.5rem; }
+  .pilares { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--linea); }
+  @media (min-width: 640px) { .pilares { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; } }
+  .pilares li { display: grid; grid-template-columns: auto 1fr; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid var(--linea); }
+  .pilares h3 { font-size: 1.45rem; margin-bottom: 0.4rem; }
+  .pilares p { margin: 0; font-size: 0.98rem; color: var(--suave); }
+</style>

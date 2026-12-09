@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import Marca from "../components/Marca.astro";
+---
+<Base titulo="Página no encontrada · ceci.skin.v" indexar={false}>
+  <main id="contenido" class="no-encontrada">
+    <Marca href="/" />
+    <p class="antetitulo">Error 404</p>
+    <h1>Esta página <em>no existe.</em></h1>
+    <p>Puede que el enlace haya cambiado. Vuelve al inicio para ver los tratamientos y solicitar tu cita.</p>
+    <a class="boton" href="/">Volver al inicio</a>
+  </main>
+</Base>
+<style>
+  .no-encontrada { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 2rem; text-align: center; background: var(--champagne); }
+  .no-encontrada h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); }
+  .no-encontrada h1 em { font-style: italic; font-weight: 400; color: var(--mocha); }
+  .no-encontrada p:not(.antetitulo) { max-width: 30rem; color: var(--suave); margin: 0 0 1rem; }
+  .no-encontrada .marca { margin-bottom: 2rem; align-items: center; }
+</style>

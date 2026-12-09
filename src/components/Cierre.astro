@@ -1,0 +1,66 @@
+---
+import { Picture } from "astro:assets";
+import Icono from "./Icono.astro";
+import Marca from "./Marca.astro";
+import ventosas from "../assets/images/massages/masaje-velas.jpg";
+import { site, enlaceWhatsApp } from "../config/site";
+import { navegacion } from "../data/navegacion";
+const anio = new Date().getFullYear();
+---
+<section class="cierre" id="contacto" aria-labelledby="contacto-titulo">
+  <div class="cierre__foto" aria-hidden="true">
+    <Picture formats={["avif", "webp"]} src={ventosas} alt="" widths={[768, 1280, 1920]} sizes="100vw" />
+  </div>
+  <div class="wrap cierre__contenido">
+    <p class="antetitulo">Contacto</p>
+    <h2 id="contacto-titulo">Dedícate tiempo. <em>El resto llega a tu puerta.</em></h2>
+    <div class="cierre__acciones">
+      <a class="boton boton--claro" href={enlaceWhatsApp("Hola, ceci.skin.v. Me gustaría agendar una cita a domicilio.")} target="_blank" rel="noopener"><Icono nombre="whatsapp" /> Escribir por WhatsApp</a>
+      <a class="boton boton--claro-borde" href="#reservar">Solicitar una cita</a>
+    </div>
+    <dl class="cierre__datos">
+      <div><dt>WhatsApp</dt><dd><a href={enlaceWhatsApp()} target="_blank" rel="noopener">{site.whatsapp.visible}</a></dd></div>
+      <div><dt>Instagram</dt><dd><a href={site.instagram.url} target="_blank" rel="noopener">@{site.instagram.usuario}</a></dd></div>
+      <div><dt>Zona de atención</dt><dd>{site.zona} · solo a domicilio</dd></div>
+    </dl>
+  </div>
+</section>
+<footer class="pie">
+  <div class="wrap pie__rejilla">
+    <Marca />
+    <nav aria-label="Pie de página">
+      <ul>{navegacion.map((n) => <li><a href={n.href}>{n.texto}</a></li>)}</ul>
+    </nav>
+    <p class="pie__legal">© {anio} ceci.skin.v · Servicios de bienestar y cuidado estético a domicilio. La información de este sitio no sustituye la valoración de un profesional de la salud. Algunas fotografías son ilustrativas (Pexels y Unsplash): <a href="/creditos/">créditos de imágenes</a>.</p>
+  </div>
+</footer>
+
+<style>
+  .cierre { position: relative; isolation: isolate; padding-block: clamp(6rem, 12vw, 10rem); color: var(--arena); overflow: hidden; background: var(--mocha-oscuro); }
+  .cierre__foto { position: absolute; inset: 0; z-index: -1; }
+  .cierre__foto :global(img) { width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: saturate(0.8); }
+  .cierre__foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(53 38 31 / 0.92) 25%, rgb(53 38 31 / 0.55)); }
+  .cierre .antetitulo { color: var(--dorado); }
+  .cierre h2 { color: var(--marfil); font-size: clamp(2.8rem, 6.4vw, 5.6rem); max-width: 12em; line-height: 1; }
+  .cierre h2 em { color: var(--nude); }
+  .cierre__acciones { display: flex; flex-wrap: wrap; gap: 0.9rem; margin: 2.75rem 0 3.5rem; }
+  .cierre__datos { display: grid; gap: 1.5rem; margin: 0; padding-top: 2rem; border-top: 1px solid var(--linea-clara); }
+  @media (min-width: 800px) { .cierre__datos { grid-template-columns: repeat(3, auto); justify-content: start; gap: 4rem; } }
+  .cierre__datos dt { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dorado); }
+  .cierre__datos dd { margin: 0.35rem 0 0; font-size: 1.05rem; color: var(--marfil); }
+  .cierre__datos a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-position: 0 calc(100% - 8px); background-repeat: no-repeat; transition: background-size 0.35s var(--suave-curva); }
+  .cierre__datos a:hover { background-size: 100% 1px; }
+  @media (max-width: 520px) { .cierre__acciones .boton { width: 100%; } }
+
+  .pie { background: var(--marfil); padding: 3rem 0 6rem; border-top: 1px solid var(--linea); }
+  .pie__rejilla { display: grid; gap: 1.5rem; align-items: center; }
+  @media (min-width: 900px) { .pie__rejilla { grid-template-columns: auto 1fr; } .pie nav { justify-self: end; } .pie__legal { grid-column: 1 / -1; } }
+  .pie ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .pie ul a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; color: var(--suave); transition: color 0.2s; }
+  .pie ul a:hover { color: var(--tinta); }
+  .pie__legal { margin: 0; padding-top: 1.5rem; border-top: 1px solid var(--linea); font-size: 0.8rem; color: var(--suave); }
+</style>
+<style>
+  .pie__legal a { color: var(--dorado-texto); text-underline-offset: 3px; }
+  .pie__legal a:hover { color: var(--tinta); }
+</style>

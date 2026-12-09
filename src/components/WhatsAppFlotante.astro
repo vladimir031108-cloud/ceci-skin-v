@@ -1,0 +1,25 @@
+---
+import Icono from "./Icono.astro";
+import { enlaceWhatsApp } from "../config/site";
+---
+<a class="wa-flotante" href={enlaceWhatsApp("Hola, ceci.skin.v. Me gustaría información sobre sus tratamientos a domicilio.")} target="_blank" rel="noopener" aria-label="Escribir por WhatsApp a ceci.skin.v" data-wa-flotante>
+  <Icono nombre="whatsapp" />
+  <span class="wa-flotante__texto" aria-hidden="true">WhatsApp</span>
+</a>
+
+<style>
+  .wa-flotante {
+    position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40;
+    display: inline-flex; align-items: center; gap: 0; height: 54px; min-width: 54px; padding: 0 15px;
+    border-radius: 999px; background: var(--mocha-oscuro); color: var(--champagne); text-decoration: none;
+    box-shadow: 0 14px 34px -12px rgb(30 20 15 / 0.55); border: 1px solid rgb(196 160 106 / 0.45);
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity 0.4s var(--suave-curva), transform 0.4s var(--suave-curva), background-color 0.25s, gap 0.35s var(--suave-curva);
+  }
+  .wa-flotante.visible { opacity: 1; transform: none; pointer-events: auto; }
+  .wa-flotante :global(.icono) { width: 24px; height: 24px; flex: none; }
+  .wa-flotante__texto { max-width: 0; overflow: hidden; white-space: nowrap; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; transition: max-width 0.4s var(--suave-curva); }
+  .wa-flotante:hover { background: var(--mocha); gap: 0.6rem; }
+  .wa-flotante:hover .wa-flotante__texto { max-width: 8rem; }
+  :global(html:not(.js)) .wa-flotante { opacity: 1; transform: none; pointer-events: auto; }
+</style>

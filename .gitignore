@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.astro/
+.netlify/
+.taste-skill/
+shots/
+
+# Descargas originales de Pexels/Unsplash (18 MB): se recuperan con bash fuentes/descargar.sh
+fuentes/descargas/
+# Mosaicos por sección de las capturas (se regeneran); se versionan las páginas completas e informes
+revision-visual/**/secciones-*/
+revision-visual/**/tiles/
+
+# Secretos y ajustes locales (nunca se versionan)
+.env
+.env.*
+.claude/settings.local.json
+*.log
+
+# Fotos recibidas cuya procedencia no está confirmada (posibles imágenes de terceros):
+# no se publican en el repositorio. No las usa el sitio.
+originales/4.jpg
+originales/5.jpg
+originales/6.jpg
+originales/7.jpg

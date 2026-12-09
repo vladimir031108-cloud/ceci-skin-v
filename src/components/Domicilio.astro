@@ -1,0 +1,75 @@
+---
+import { Picture } from "astro:assets";
+import Icono from "./Icono.astro";
+import reposo from "../assets/images/wellness/ambiente-velas.jpg";
+import { site, enlaceWhatsApp } from "../config/site";
+const pasos = [
+  { t: "Elige tu tratamiento", d: "Revisa el catálogo y sus precios, y quédate con el que más va contigo." },
+  { t: "Solicita tu cita por WhatsApp", d: "Desde esta página se prepara el mensaje con el tratamiento que elegiste." },
+  { t: "Comparte tu ubicación", d: "Así se verifica que tu domicilio esté dentro de la zona de cobertura." },
+  { t: "Coordina fecha y horario", d: "Recibirás respuesta con la disponibilidad para confirmar tu cita." },
+  { t: "Disfruta tu experiencia", d: "Recibe tu tratamiento en casa y quédate descansando al terminar." },
+];
+---
+<section class="seccion seccion--mocha domicilio" id="a-domicilio" aria-labelledby="domicilio-titulo">
+  <div class="wrap">
+    <div class="domicilio__rejilla">
+      <div>
+        <p class="antetitulo">Experiencia a domicilio</p>
+        <h2 id="domicilio-titulo" class="titulo-seccion">Tu casa, convertida en <em>tu spa.</em></h2>
+        <p class="entrada">
+          ceci.skin.v no tiene un local abierto al público: cada tratamiento se realiza en tu domicilio.
+          Tú solo preparas un espacio tranquilo; la experiencia llega hasta ti.
+        </p>
+        <div class="cobertura">
+          <Icono nombre="ubicacion" />
+          <div>
+            <p class="cobertura__titulo">Zona de atención</p>
+            <p class="cobertura__zona">{site.zona}</p>
+            <p class="cobertura__nota">¿Vives en una localidad cercana? Escríbenos y confirmamos la cobertura.</p>
+          </div>
+        </div>
+        <a class="boton boton--claro" href={enlaceWhatsApp("Hola, ceci.skin.v. Quisiera confirmar si tienen cobertura en mi localidad: ")} target="_blank" rel="noopener">
+          <Icono nombre="whatsapp" /> Consultar cobertura
+        </a>
+      </div>
+      <div class="foto domicilio__foto" data-aparece>
+        <Picture formats={["avif", "webp"]} src={reposo} alt="Toallas, vela aromática y flores secas preparadas para una sesión de bienestar" widths={[480, 720, 960, 1300]} sizes="(min-width: 900px) 34vw, 92vw" />
+      </div>
+    </div>
+
+    <ol class="pasos" role="list">
+      {pasos.map((p, i) => (
+        <li>
+          <span class="pasos__numero">0{i + 1}</span>
+          <h3>{p.t}</h3>
+          <p>{p.d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .domicilio__rejilla { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 900px) { .domicilio__rejilla { grid-template-columns: 1.2fr 0.8fr; gap: 6rem; } }
+  .domicilio .entrada { margin: 1.5rem 0 2rem; }
+  .domicilio__foto { aspect-ratio: 4 / 5; border-radius: 999px 999px var(--radio-foto) var(--radio-foto); }
+  .domicilio__foto :global(img) { object-position: 52% center; }
+  .cobertura { display: flex; gap: 1rem; padding: 1.5rem 0; margin-bottom: 2rem; border-block: 1px solid var(--linea-clara); max-width: 34rem; }
+  .cobertura :global(.icono) { width: 26px; height: 26px; flex: none; color: var(--dorado); margin-top: 0.15rem; }
+  .cobertura p { margin: 0; }
+  .cobertura__titulo { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dorado); }
+  .cobertura__zona { font-family: var(--serif); font-size: 1.8rem; color: var(--marfil); line-height: 1.2; margin: 0.25rem 0 !important; }
+  .cobertura__nota { font-size: 0.92rem; color: #cdb9a5; }
+  .pasos { list-style: none; margin: clamp(4rem, 8vw, 6rem) 0 0; padding: 0; display: grid; gap: 0; counter-reset: paso; }
+  .pasos li { padding: 1.75rem 0; border-top: 1px solid var(--linea-clara); display: grid; grid-template-columns: 3.5rem 1fr; column-gap: 1rem; }
+  .pasos__numero { grid-row: span 2; font-family: var(--serif); font-style: italic; font-size: 2rem; color: var(--dorado); line-height: 1; }
+  .pasos h3 { font-size: 1.5rem; }
+  .pasos p { margin: 0.4rem 0 0; font-size: 0.95rem; color: #cdb9a5; }
+  @media (min-width: 1000px) {
+    .pasos { grid-template-columns: repeat(5, 1fr); gap: 2rem; }
+    .pasos li { grid-template-columns: 1fr; padding-top: 1.75rem; }
+    .pasos__numero { grid-row: auto; margin-bottom: 1.25rem; font-size: 2.6rem; }
+  }
+</style>

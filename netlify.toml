@@ -1,0 +1,19 @@
+# ceci.skin.v · despliegue en Netlify (sitio estático de Astro, sin adaptador ni funciones)
+#
+# Repositorio propio (github.com/<cuenta>/ceci-skin-v): el sitio está en la raíz.
+#   Base directory:    (vacío, raíz del repositorio)
+#   Build command:     npm run build
+#   Publish directory: dist
+#
+# Encabezados de seguridad y caché: public/_headers (se copia a dist/).
+# No hacen falta redirecciones: Netlify sirve dist/404.html para rutas inexistentes.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Astro 7 necesita Node 22.12 o superior.
+  NODE_VERSION = "22"
+  # Opcional: SITIO_URL con el dominio definitivo (p. ej. https://ceciskinv.com), sin barra final.
+  # Si no existe, astro.config.ts usa la variable URL que Netlify entrega en cada compilación,
+  # así que canonical, Open Graph, sitemap y robots siempre apuntan al dominio principal del sitio.

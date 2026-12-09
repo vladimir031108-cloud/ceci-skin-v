@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import Marca from "../components/Marca.astro";
+import { creditos, licencias } from "../data/creditos";
+const ilustrativas = creditos.filter((c) => c.fuente !== "ceci.skin.v" && !c.uso.includes("sin uso actual"));
+---
+<Base titulo="Créditos de imágenes · ceci.skin.v" descripcion="Fuentes, autores y licencias de las fotografías ilustrativas usadas en el sitio de ceci.skin.v.">
+  <main id="contenido" class="creditos">
+    <div class="wrap">
+      <Marca href="/" />
+      <p class="antetitulo">Créditos</p>
+      <h1>Créditos de <em>imágenes.</em></h1>
+      <p class="entrada">
+        Los videos y las fotografías marcadas como «Foto real» son de sesiones de ceci.skin.v.
+        Las demás son fotografías ilustrativas de Pexels y Unsplash, usadas bajo sus licencias gratuitas:
+        no muestran clientas, trabajos ni resultados de ceci.skin.v. Gracias a sus autores.
+      </p>
+      <ul class="creditos__lista" role="list">
+        {ilustrativas.map((c) => (
+          <li>
+            <span class="creditos__uso">{c.uso}</span>
+            <span>Foto de {c.autorUrl ? <a href={c.autorUrl} rel="noopener" target="_blank">{c.autor}</a> : c.autor} en <a href={c.url} rel="noopener" target="_blank">{c.fuente}</a> · <a href={licencias[c.licencia]} rel="noopener" target="_blank">{c.licencia}</a></span>
+          </li>
+        ))}
+      </ul>
+      <a class="boton" href="/">Volver al inicio</a>
+    </div>
+  </main>
+</Base>
+<style>
+  .creditos { padding: clamp(3rem, 8vw, 6rem) 0; background: var(--marfil); min-height: 100svh; }
+  .creditos h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); margin-top: 0.5rem; }
+  .creditos .marca { margin-bottom: 3rem; }
+  .creditos .entrada { margin: 1.5rem 0 2.5rem; max-width: 42rem; }
+  .creditos__lista { list-style: none; margin: 0 0 3rem; padding: 0; border-top: 1px solid var(--linea); }
+  .creditos__lista li { display: grid; gap: 0.25rem 2rem; padding: 1rem 0; border-bottom: 1px solid var(--linea); font-size: 0.95rem; color: var(--suave); }
+  @media (min-width: 760px) { .creditos__lista li { grid-template-columns: 18rem 1fr; } }
+  .creditos__uso { color: var(--tinta); font-weight: 500; }
+  .creditos a:not(.boton) { color: var(--dorado-texto); text-underline-offset: 3px; }
+</style>
